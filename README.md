@@ -182,6 +182,11 @@ before unpersisting. Compare the filtered cache with the allocated size
 of the original 2015–2021 Parquet directories, which contain all reviews
 and columns in those years.
 
+## Q3 signup cohorts
+
+See the [Q3 experiment guide](docs/q3.md) for the fixture, audited baseline,
+join and AQE runs, and checkpoint commands.
+
 ## Stop Spark
 
 ```bash
