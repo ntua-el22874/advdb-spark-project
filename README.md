@@ -188,6 +188,11 @@ join and AQE runs, and checkpoint commands.
 See the [Q5 guide](docs/q5.md) for the fixture, full run, interpretations,
 exclusion counts, results and executor experiments.
 
+## Q6 GloVe nearest neighbors
+
+See the [Q6 guide](docs/q6.md) for the fixture, full-data results, category
+coverage and physical-plan comparison.
+
 ## Stop Spark
 
 ```bash
