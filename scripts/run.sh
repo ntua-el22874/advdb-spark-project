@@ -38,19 +38,24 @@ for ((index = 1; index <= repeats; index++)); do
     export ADVDB_RUN_DIR="$batch_dir/repeat-$index"
     mkdir "$ADVDB_RUN_DIR"
     echo "Submitting repetition $index of $repeats"
-    if "$submit" \
-        --master "${SPARK_MASTER:-spark://127.0.0.1:7077}" \
-        --deploy-mode client \
-        --driver-memory "${DRIVER_MEMORY:-2g}" \
-        --executor-cores "${EXECUTOR_CORES:-1}" \
-        --executor-memory "${EXECUTOR_MEMORY:-2g}" \
-        --total-executor-cores "${TOTAL_EXECUTOR_CORES:-4}" \
-        --conf "spark.dynamicAllocation.enabled=false" \
-        --conf "spark.eventLog.enabled=true" \
-        --conf "spark.eventLog.compress=true" \
-        --conf "spark.eventLog.dir=$event_log_uri" \
-        --py-files "$repo_dir/queries/config.py" \
-        "$script" "$@" >"$ADVDB_RUN_DIR/stdout.log" 2>"$ADVDB_RUN_DIR/stderr.log"; then
+    command=(
+        "$submit"
+        --master "${SPARK_MASTER:-spark://127.0.0.1:7077}"
+        --deploy-mode client
+        --driver-memory "${DRIVER_MEMORY:-2g}"
+        --executor-cores "${EXECUTOR_CORES:-1}"
+        --executor-memory "${EXECUTOR_MEMORY:-2g}"
+        --total-executor-cores "${TOTAL_EXECUTOR_CORES:-4}"
+        --conf "spark.dynamicAllocation.enabled=false"
+        --conf "spark.eventLog.enabled=true"
+        --conf "spark.eventLog.compress=true"
+        --conf "spark.eventLog.dir=$event_log_uri"
+        --py-files "$repo_dir/queries/config.py"
+        "$script" "$@"
+    )
+    printf '%q ' "${command[@]}" >"$ADVDB_RUN_DIR/command.sh"
+    echo >>"$ADVDB_RUN_DIR/command.sh"
+    if "${command[@]}" >"$ADVDB_RUN_DIR/stdout.log" 2>"$ADVDB_RUN_DIR/stderr.log"; then
         echo "Completed $ADVDB_RUN_DIR"
     else
         status=$?

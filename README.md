@@ -183,6 +183,11 @@ and columns in those years.
 See the [Q3 experiment guide](docs/q3.md) for the fixture, audited baseline,
 join and AQE runs, and checkpoint commands.
 
+## Q5 income and restaurants by ZIP code
+
+See the [Q5 guide](docs/q5.md) for the fixture, full run, interpretations,
+exclusion counts, results and executor experiments.
+
 ## Stop Spark
 
 ```bash
