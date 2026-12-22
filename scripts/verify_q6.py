@@ -15,6 +15,8 @@ FIXTURE_WORDS = {
     "pie": (8, 1), "slices": (4, 1), "cheese": (3, 1), "blend": (2, 1), "art": (1, 2),
     "tea": (-2, 1), "café": (-4, 1), "gallery": (1, 4), "roll": (1, 5), "bean": (-5, -1),
     "greens": (1, -4), "broth": (-1, 5), "24": (-1, -1),
+    # Pizza ranks rolls, roll and eggroll 9–11 at the same score, in descending name order.
+    "eggroll": (1, 5), "rolls": (1, 5),
 }
 FIXTURE_BUSINESSES = [
     ("b1", "Pizza, Pizza, Pizza 24/7 ZZQNOPE, COFFEE & Tea"),
@@ -119,12 +121,9 @@ def check_ranks(actual, expected, label):
     for seed, best in expected.items():
         rows = [row for row in actual if row["word"] == seed]
         assert [row["rank"] for row in rows] == list(range(1, len(best) + 1)), (label, seed, rows)
-        assert len({row[label] for row in rows}) == len(best), (label, seed, rows)
-        assert {row[label] for row in rows} == {name for _, name in best}, (label, seed, rows, best)
-        expected_scores = {name: score for score, name in best}
-        for row, (rank_score, _) in zip(rows, best):
-            assert math.isclose(row["similarity"], expected_scores[row[label]], abs_tol=TOLERANCE), row
-            assert math.isclose(row["similarity"], rank_score, abs_tol=TOLERANCE), row
+        assert [row[label] for row in rows] == [name for _, name in best], (label, seed, rows, best)
+        for row, (score, _) in zip(rows, best):
+            assert math.isclose(row["similarity"], score, abs_tol=TOLERANCE), row
 
 
 def check(run_dir, raw_dir):

@@ -134,18 +134,27 @@ def input_audit(business, acs):
     )
     days = F.map_values(F.try_variant_get("hours", "$", "map<string,string>"))
     price = F.try_variant_get("attributes", "$.RestaurantsPriceRange2", "string")
-    restaurant_summary = business.filter(is_open_restaurant()).agg(
+    restaurants = business.filter(is_open_restaurant())
+    restaurant_summary = restaurants.agg(
         F.count("*").alias("open_restaurants"),
         F.count_distinct("business_id").alias("distinct_open_restaurants"),
         F.count_if(F.coalesce(~price.isin("1", "2", "3", "4"), F.lit(True))).alias("without_valid_price"),
         F.count_if(days.isNull() | (F.size(days) == 0)).alias("without_hours"),
         F.count_if(F.exists(days, lambda day: opening_minutes(day).isNull())).alias("with_malformed_hours"),
         F.sum(F.size(days)).alias("listed_days"),
-        F.sum(F.size(F.filter(days, lambda day: day == "0:0-0:0"))).alias("days_at_0_0_0_0"),
         F.count_if(F.forall(days, lambda day: day == "0:0-0:0") & (F.size(days) == 7)).alias("open_24_7"),
         F.schema_of_variant_agg("hours").alias("hours_schema"),
     )
-    return acs_summary.crossJoin(restaurant_summary)
+    # Keep one row for an empty hours object so it contributes zero to the tally.
+    hours = restaurants.select(F.when(days.isNotNull(), F.col("hours")).alias("listed_hours"))
+    entries = business.sparkSession.tvf.variant_explode(F.col("listed_hours").outer())
+    midnight_days = hours.lateralJoin(entries, how="left").agg(
+        F.sum(F.when(
+            F.col("listed_hours").isNotNull(),
+            F.col("value").try_cast("string").eqNullSafe(F.lit("0:0-0:0")).cast("long"),
+        )).alias("days_at_0_0_0_0"),
+    )
+    return acs_summary.crossJoin(restaurant_summary).crossJoin(midnight_days)
 
 
 def main():
