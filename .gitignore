@@ -11,6 +11,7 @@ parquet/
 spark-warehouse/
 event_logs/
 /results/
+/spark-local.env
 *.log
 __pycache__/
 .DS_Store

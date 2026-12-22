@@ -2,24 +2,20 @@
 
 ## Start Spark on one host
 
-Run these commands from the repository root in WSL2 or macOS. Reuse the Phase
-1A Spark 4.2.x distribution with Java 17 or 21 and Python 3.10 or newer. Set
-`SPARK_HOME`, `JAVA_HOME` and, if needed, `PYSPARK_PYTHON` in your shell to match
-your installation.
+Use the full Spark 4.2.x distribution with Java 17 or 21 and Python 3.10 or
+newer. Export `SPARK_HOME`, `JAVA_HOME` and, if needed, `PYSPARK_PYTHON` in your
+shell, or save those exports in `spark-local.env` at the repository root.
+Git ignores that machine-specific file.
+
+Run this from the repository root in WSL2 or macOS. Sourcing the script keeps
+the settings available to `scripts/run.sh` in the same terminal.
 
 ```bash
-export SPARK_LOCAL_IP=127.0.0.1
-export SPARK_MASTER=spark://127.0.0.1:7077
-export ADVDB_DATA_DIR="${ADVDB_DATA_DIR:-$HOME/advdb}"
-export ADVDB_RESULTS_DIR="${ADVDB_RESULTS_DIR:-$PWD/results}"
-mkdir -p "$ADVDB_DATA_DIR/raw" "$ADVDB_DATA_DIR/parquet" "$ADVDB_RESULTS_DIR/event-logs"
-event_log_uri="$("${PYSPARK_PYTHON:-python3}" -c 'import sys; from pathlib import Path; print(Path(sys.argv[1]).resolve().as_uri())' "$ADVDB_RESULTS_DIR/event-logs")"
-
-env -u SPARK_MASTER "$SPARK_HOME/sbin/start-master.sh" --host 127.0.0.1 --port 7077
-env -u SPARK_MASTER "$SPARK_HOME/sbin/start-worker.sh" --host 127.0.0.1 --cores 4 --memory 10g "$SPARK_MASTER"
-SPARK_HISTORY_OPTS="-Dspark.history.fs.logDirectory=$event_log_uri" \
-    env -u SPARK_MASTER "$SPARK_HOME/sbin/start-history-server.sh"
+source scripts/start_spark.sh
 ```
+
+On WSL2, the startup script uses IPv4 sockets for the Spark daemons so their
+loopback UIs are reachable from Windows.
 
 The Master UI at `http://127.0.0.1:8080` shows worker capacity. The four default
 executors need at least 8 GiB of worker capacity in total. The 2 GiB client driver
